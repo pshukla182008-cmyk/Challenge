@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SPRINT // 10D — v3</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-2: #121212;
+      --border: #222222;
+      --border-hi: #3a3a3a;
+      --text: #ffffff;
+      --muted: #8e8e93;
+      --dim: #555558;
+      --green: #30d158;
+      --red: #ff3b30;
+      --blue: #0a84ff;
+      --amber: #ffd60a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      border-left: 1px solid #141414;
+      border-right: 1px solid #141414;
+      padding-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dot-bg {
+      background-image: radial-gradient(#1f1f1f 1px, transparent 1px);
+      background-size: 10px 10px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 14px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px rgba(255, 59, 48, 0.65);
+      flex-shrink: 0;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .brand-title {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .pill-btn.danger {
+      color: var(--red);
+      border-color: rgba(255, 59, 48, 0.4);
+      background: rgba(255, 59, 48, 0.08);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .kpi-card:active {
+      transform: scale(0.98);
+      border-color: var(--border-hi);
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    .kpi-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Nav Tabs */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .nav-tab {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 7px 4px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Horizontal Scroller */
+    .h-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin: 0 -14px;
+      padding-left: 14px;
+      padding-right: 14px;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    .day-pill {
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .card.is-done {
+      opacity: 0.68;
+      border-color: #181818;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Guardrails Grid */
+    .guard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .guard-box {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .guard-title {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hi);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 15px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .step-btn:active { background: #222; }
+
+    .step-val {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 6px;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .step-val:hover, .step-val:focus {
+      border-color: var(--border-hi);
+    }
+
+    /* Task / Item Row */
+    .item-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .item-row.is-done {
+      opacity: 0.65;
+      border-color: #191919;
+    }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #444;
+      background: #000;
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-top: 1px;
+      transition: all 0.15s ease;
+    }
+
+    .is-done .check-btn {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.32;
+      word-break: break-word;
+    }
+
+    .is-done .item-title {
+      text-decoration: line-through;
+      text-decoration-color: #555;
+      color: var(--muted);
+    }
+
+    .item-meta {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    .tag-chem { color: var(--green); border-color: rgba(48, 209, 88, 0.35); background: rgba(48, 209, 88, 0.08); }
+    .tag-maths { color: var(--amber); border-color: rgba(255, 214, 10, 0.35); background: rgba(255, 214, 10, 0.08); }
+    .tag-phys { color: var(--blue); border-color: rgba(10, 132, 255, 0.35); background: rgba(10, 132, 255, 0.08); }
+    .tag-mock { color: var(--red); border-color: rgba(255, 59, 48, 0.4); background: rgba(255, 59, 48, 0.1); }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #000;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:active {
+      background: #1c1c1e;
+      color: var(--text);
+    }
+
+    body.edit-mode .icon-btn.edit-pencil {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(10, 132, 255, 0.1);
+    }
+
+    /* Buttons */
+    .btn-block {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px dashed var(--border-hi);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-block:active { background: var(--surface-2); }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .act-btn {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #000;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .act-btn.green { color: var(--green); border-color: rgba(48, 209, 88, 0.4); background: rgba(48, 209, 88, 0.08); }
+    .act-btn.red { color: var(--red); border-color: rgba(255, 59, 48, 0.4); background: rgba(255, 59, 48, 0.08); }
+    .act-btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .act-btn:active { transform: scale(0.97); }
+
+    /* Progress Bar */
+    .prog-track {
+      width: 100%;
+      height: 5px;
+      background: #1c1c1e;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .prog-green { background: var(--green); height: 100%; transition: width 0.25s ease; }
+    .prog-red { background: var(--red); height: 100%; transition: width 0.25s ease; }
+
+    /* Search & Inputs */
+    .input {
+      width: 100%;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--blue);
+    }
+
+    .select {
+      width: 100%;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Bottom-Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #0b0b0c;
+      border-top: 1px solid var(--border-hi);
+      border-radius: 22px 22px 0 0;
+      padding: 14px 16px 26px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: sheetUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(36px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: #333;
+      margin: 0 auto 12px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #1c1c1e;
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #000;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="header dot-bg">
+      <div class="header-top">
+        <div class="brand-row">
+          <span class="live-dot"></span>
+          <div>
+            <h1 class="brand-title">SPRINT // 10D</h1>
+            <div class="brand-sub">DEC 27 – JAN 5 • V3 EDITABLE</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="edit-mode-btn" type="button" class="pill-btn">EDIT</button>
+          <button id="backup-btn" type="button" class="pill-btn">BACKUP</button>
+          <button id="reset-btn" type="button" class="pill-btn danger">RESET</button>
+        </div>
+      </div>
+
+      <!-- 4 Live KPI Cards -->
+      <div class="kpi-grid">
+        <button type="button" class="kpi-card" data-jump="chem">
+          <div>
+            <div class="kpi-label"><span class="status-dot" style="background:var(--green)"></span>CHEM PYQS</div>
+            <div id="kpi-chem-val" class="kpi-value">210 / 954</div>
+          </div>
+          <span id="kpi-chem-pct" class="kpi-badge" style="color:var(--green);border-color:rgba(48,209,88,0.35)">22%</span>
+        </button>
+
+        <button type="button" class="kpi-card" data-jump="maths">
+          <div>
+            <div class="kpi-label"><span class="status-dot" style="background:var(--amber)"></span>MATHS (EG)</div>
+            <div id="kpi-math-val" class="kpi-value">118 / 1000</div>
+          </div>
+          <span id="kpi-math-acc" class="kpi-badge" style="color:var(--green);border-color:rgba(48,209,88,0.35)">76%</span>
+        </button>
+
+        <button type="button" class="kpi-card" data-jump="maths">
+          <div>
+            <div class="kpi-label"><span class="status-dot" style="background:var(--amber)"></span>SPRINT 500</div>
+            <div id="kpi-sprint-val" class="kpi-value">0 / 500</div>
+          </div>
+          <span id="kpi-sprint-pct" class="kpi-badge" style="color:var(--amber);border-color:rgba(255,214,10,0.35)">0%</span>
+        </button>
+
+        <button type="button" class="kpi-card" data-jump="phys">
+          <div>
+            <div class="kpi-label"><span class="status-dot" style="background:var(--blue)"></span>PHYS PLAN</div>
+            <div id="kpi-phys-val" class="kpi-value">0 / 10 d</div>
+          </div>
+          <span id="kpi-phys-target" class="kpi-badge" style="color:var(--blue);border-color:rgba(10,132,255,0.35)">85-90+</span>
+        </button>
+      </div>
+
+      <!-- 4 Navigation Tabs -->
+      <nav class="nav-bar">
+        <button type="button" class="nav-tab active" data-tab="today">Today</button>
+        <button type="button" class="nav-tab" data-tab="maths">Maths (EG)</button>
+        <button type="button" class="nav-tab" data-tab="chem">All Chem</button>
+        <button type="button" class="nav-tab" data-tab="phys">Physics</button>
+      </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main">
+
+      <!-- TAB 1: TODAY / 10-DAY -->
+      <section id="view-today" style="display:flex;flex-direction:column;gap:14px;">
+        <div id="day-pills" class="h-scroll"></div>
+
+        <!-- Daily Header & Guardrails -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="day-label-main" style="font-family:var(--mono);font-size:17px;font-weight:700;">DEC 27</span>
+              <span id="day-mock-badge" class="tag tag-mock hidden">MOCK DAY</span>
+            </div>
+            <span id="day-done-ratio" style="font-family:var(--mono);font-size:11px;color:var(--muted);">0/0 done</span>
+          </div>
+
+          <div class="guard-grid">
+            <div class="guard-box">
+              <div class="guard-title"><span>MATHS TODAY</span><span style="color:var(--amber)">●</span></div>
+              <div class="stepper-row">
+                <button type="button" class="step-btn" onclick="stepGuard('mathsDone', -1)">−</button>
+                <button type="button" id="g-mathsDone" class="step-val" onclick="openGuardEdit('mathsDone', 'Maths Done Today')">0</button>
+                <button type="button" class="step-btn" onclick="stepGuard('mathsDone', 1)">+</button>
+              </div>
+            </div>
+            <div class="guard-box">
+              <div class="guard-title"><span>CHEM TODAY</span><span style="color:var(--green)">●</span></div>
+              <div class="stepper-row">
+                <button type="button" class="step-btn" onclick="stepGuard('chemDone', -1)">−</button>
+                <button type="button" id="g-chemDone" class="step-val" onclick="openGuardEdit('chemDone', 'Chem Done Today')">0</button>
+                <button type="button" class="step-btn" onclick="stepGuard('chemDone', 1)">+</button>
+              </div>
+            </div>
+            <div class="guard-box">
+              <div class="guard-title"><span>PHYS TODAY</span><span style="color:var(--blue)">●</span></div>
+              <div class="stepper-row">
+                <button type="button" class="step-btn" onclick="stepGuard('physDone', -1)">−</button>
+                <button type="button" id="g-physDone" class="step-val" onclick="openGuardEdit('physDone', 'Physics Done Today')">0</button>
+                <button type="button" class="step-btn" onclick="stepGuard('physDone', 1)">+</button>
+              </div>
+            </div>
+            <div class="guard-box">
+              <div class="guard-title"><span>PHYS WRONG</span><span style="color:var(--red)">≤1–2</span></div>
+              <div class="stepper-row">
+                <button type="button" class="step-btn" onclick="stepGuard('physWrong', -1)">−</button>
+                <button type="button" id="g-physWrong" class="step-val" onclick="openGuardEdit('physWrong', 'Physics Wrong Today')">0</button>
+                <button type="button" class="step-btn" onclick="stepGuard('physWrong', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Task List -->
+        <div class="section-head">
+          <span class="section-label">SCHEDULED TASKS</span>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--dim);">TAP ✎ TO EDIT</span>
+        </div>
+        <div id="today-tasks-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <button type="button" class="btn-block" onclick="openTaskModal(null)">+ ADD TASK FOR THIS DAY</button>
+      </section>
+
+      <!-- TAB 2: MATHS (EG) -->
+      <section id="view-maths" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px;">
+            <div>
+              <div class="section-label" style="color:var(--amber);">EXAMGOAL TOP 3000 MATHS</div>
+              <div id="eg-top-done" style="font-family:var(--mono);font-size:18px;font-weight:700;margin-top:3px;">118 / 1000</div>
+            </div>
+            <div style="text-align:right;">
+              <div id="eg-top-acc" style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--green);">76%</div>
+              <div style="font-family:var(--mono);font-size:9px;color:var(--muted);" id="eg-top-rw">90R • 28W • 882L</div>
+            </div>
+          </div>
+          <div class="prog-track" style="height:6px;">
+            <div id="eg-bar-g" class="prog-green" style="width:9%;"></div>
+            <div id="eg-bar-r" class="prog-red" style="width:2.8%;"></div>
+          </div>
+        </div>
+
+        <input id="math-search" type="text" class="input" placeholder="Search chapters..." />
+
+        <div id="math-filters" class="h-scroll">
+          <button type="button" class="day-pill active" data-mfilter="all">All (27)</button>
+          <button type="button" class="day-pill" data-mfilter="sprint">Sprint 500 (11)</button>
+          <button type="button" class="day-pill" data-mfilter="notdone">Not Done</button>
+          <button type="button" class="day-pill" data-mfilter="needsacc">Needs Accuracy</button>
+        </div>
+
+        <div id="maths-list" style="display:flex;flex-direction:column;gap:9px;"></div>
+
+        <button type="button" class="btn-block" onclick="openMathModal(null)">+ ADD MATHS CHAPTER</button>
+      </section>
+
+      <!-- TAB 3: ALL CHEM -->
+      <section id="view-chem" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="section-label" style="color:var(--green);">CHEMISTRY MASTER LOG</div>
+            <div id="chem-summary-main" style="font-family:var(--mono);font-size:18px;font-weight:700;margin-top:3px;">210 / 954</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="chem-summary-left" style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--red);">744</div>
+            <div style="font-family:var(--mono);font-size:9px;color:var(--muted);">LEFT</div>
+          </div>
+        </div>
+
+        <div id="chem-groups" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+        <button type="button" class="btn-block" onclick="openChemModal(null)">+ ADD CHEMISTRY CHAPTER</button>
+      </section>
+
+      <!-- TAB 4: PHYSICS -->
+      <section id="view-phys" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Editable 10-Second Pre-Submit Check -->
+        <div class="card" style="border-color:rgba(10,132,255,0.45);background:rgba(10,132,255,0.05);">
+          <div class="section-head" style="margin-bottom:8px;">
+            <span class="section-label" style="color:var(--blue);">10-SEC PRE-SUBMIT CHECK</span>
+            <button type="button" class="icon-btn edit-pencil" onclick="openPhysCheckModal()" title="Edit checklist & target">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+          </div>
+          <div id="phys-checklist-display" style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#e5e5ea;"></div>
+        </div>
+
+        <div id="phys-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+        <button type="button" class="btn-block" onclick="openPhysModal(null)">+ ADD PHYSICS ENTRY</button>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Reusable Bottom-Sheet Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 id="modal-title" class="sheet-title">EDIT</h2>
+        <button type="button" class="icon-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden">Saved</div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input id="import-file-input" type="file" accept="application/json" class="hidden" />
+
+  <script>
+    const STORAGE_KEY = 'sprint10d_v3';
+
+    const DAYS = [
+      { id: 'dec27', label: 'DEC 27', pill: 'Dec 27', isMock: false },
+      { id: 'dec28', label: 'DEC 28', pill: 'Dec 28', isMock: false },
+      { id: 'dec29', label: 'DEC 29', pill: 'Dec 29', isMock: false },
+      { id: 'dec30', label: 'DEC 30', pill: 'Dec 30', isMock: false },
+      { id: 'dec31', label: 'DEC 31', pill: 'Dec 31', isMock: false },
+      { id: 'jan1',  label: 'JAN 1',  pill: 'Jan 1',  isMock: true  },
+      { id: 'jan2',  label: 'JAN 2',  pill: 'Jan 2',  isMock: false },
+      { id: 'jan3',  label: 'JAN 3',  pill: 'Jan 3',  isMock: true  },
+      { id: 'jan4',  label: 'JAN 4',  pill: 'Jan 4',  isMock: false },
+      { id: 'jan5',  label: 'JAN 5',  pill: 'Jan 5',  isMock: true  }
+    ];
+
+    function buildDefaultState() {
+      const chem = [
+        // Physical (368)
+        { id: 'c_electro', cat: 'Physical', name: 'Electrochemistry', total: 54, done: true, partial: 54 },
+        { id: 'c_mole', cat: 'Physical', name: 'Some Basic Concepts', total: 61, done: false, partial: 0 },
+        { id: 'c_atomic', cat: 'Physical', name: 'Atomic Structure', total: 47, done: false, partial: 0 },
+        { id: 'c_thermo', cat: 'Physical', name: 'Thermodynamics', total: 46, done: false, partial: 0 },
+        { id: 'c_sol', cat: 'Physical', name: 'Liquid Solutions', total: 45, done: false, partial: 0 },
+        { id: 'c_kin', cat: 'Physical', name: 'Chemical Kinetics', total: 44, done: false, partial: 0 },
+        { id: 'c_ionic', cat: 'Physical', name: 'Ionic Equilibrium', total: 25, done: false, partial: 0 },
+        { id: 'c_redox', cat: 'Physical', name: 'Redox', total: 25, done: false, partial: 0 },
+        { id: 'c_ce', cat: 'Physical', name: 'Chemical Equilibrium', total: 21, done: false, partial: 0 },
+        // Inorganic (225)
+        { id: 'c_coord', cat: 'Inorganic', name: 'Coordination Compounds', total: 96, done: true, partial: 96 },
+        { id: 'c_df', cat: 'Inorganic', name: 'd & f-block', total: 60, done: true, partial: 60 },
+        { id: 'c_pblock', cat: 'Inorganic', name: 'p-block', total: 41, done: false, partial: 0 },
+        { id: 'c_salt', cat: 'Inorganic', name: 'Salt Analysis', total: 28, done: false, partial: 0 },
+        // Organic (361)
+        { id: 'c_goc', cat: 'Organic', name: 'Basic Principles of Organic Chemistry (GOC)', total: 97, done: false, partial: 0 },
+        { id: 'c_ald', cat: 'Organic', name: 'Aldehydes, Ketones & Carboxylic Acids', total: 67, done: false, partial: 0 },
+        { id: 'c_amines', cat: 'Organic', name: 'Compounds Containing Nitrogen (Amines)', total: 49, done: false, partial: 0 },
+        { id: 'c_bio', cat: 'Organic', name: 'Biomolecules', total: 46, done: false, partial: 0 },
+        { id: 'c_alc', cat: 'Organic', name: 'Alcohols, Phenols & Ethers', total: 32, done: false, partial: 0 },
+        { id: 'c_poc', cat: 'Organic', name: 'Practical Organic Chemistry (POC)', total: 29, done: false, partial: 0 },
+        { id: 'c_hyd', cat: 'Organic', name: 'Hydrocarbons', total: 21, done: false, partial: 0 },
+        { id: 'c_halo', cat: 'Organic', name: 'Haloalkanes & Haloarenes', total: 20, done: false, partial: 0 }
+      ];
+
+      const maths = [
+        { id: 'm_sets', name: 'Sets and Relations', total: 36, done: 5, right: 3, wrong: 2, sprint: false, initDone: 5 },
+        { id: 'm_log', name: 'Logarithm', total: 4, done: 0, right: 0, wrong: 0, sprint: false, initDone: 0 },
+        { id: 'm_quad', name: 'Quadratic Equation and Inequalities', total: 34, done: 3, right: 1, wrong: 2, sprint: false, initDone: 3 },
+        { id: 'm_seq', name: 'Sequences and Series', total: 44, done: 6, right: 4, wrong: 2, sprint: true, initDone: 6 },
+        { id: 'm_bin', name: 'Binomial Theorem', total: 20, done: 3, right: 2, wrong: 1, sprint: true, initDone: 3 },
+        { id: 'm_mat', name: 'Matrices and Determinants', total: 69, done: 11, right: 9, wrong: 2, sprint: true, initDone: 11 },
+        { id: 'm_pnc', name: 'Permutations and Combinations', total: 47, done: 19, right: 12, wrong: 7, sprint: false, initDone: 19 },
+        { id: 'm_prob', name: 'Probability', total: 45, done: 6, right: 6, wrong: 0, sprint: false, initDone: 6 },
+        { id: 'm_vec', name: 'Vector Algebra', total: 55, done: 3, right: 3, wrong: 0, sprint: true, initDone: 3 },
+        { id: 'm_3d', name: '3D Geometry', total: 71, done: 5, right: 5, wrong: 0, sprint: true, initDone: 5 },
+        { id: 'm_cmp', name: 'Complex Numbers', total: 43, done: 18, right: 12, wrong: 6, sprint: false, initDone: 18 },
+        { id: 'm_stat', name: 'Statistics', total: 27, done: 3, right: 3, wrong: 0, sprint: true, initDone: 3 },
+        { id: 'm_trig', name: 'Trigonometric Ratio and Identities', total: 18, done: 0, right: 0, wrong: 0, sprint: false, initDone: 0 },
+        { id: 'm_itf', name: 'Inverse Trigonometric Functions', total: 22, done: 0, right: 0, wrong: 0, sprint: false, initDone: 0 },
+        { id: 'm_sl', name: 'Straight Lines & Pair of Straight Lines', total: 37, done: 1, right: 1, wrong: 0, sprint: false, initDone: 1 },
+        { id: 'm_cir', name: 'Circle', total: 25, done: 11, right: 8, wrong: 3, sprint: false, initDone: 11 },
+        { id: 'm_par', name: 'Parabola', total: 26, done: 4, right: 4, wrong: 0, sprint: false, initDone: 4 },
+        { id: 'm_ell', name: 'Ellipse', total: 30, done: 2, right: 2, wrong: 0, sprint: false, initDone: 2 },
+        { id: 'm_hyp', name: 'Hyperbola', total: 23, done: 2, right: 2, wrong: 0, sprint: false, initDone: 2 },
+        { id: 'm_func', name: 'Functions', total: 41, done: 3, right: 3, wrong: 0, sprint: true, initDone: 3 },
+        { id: 'm_lcd', name: 'Limits, Continuity and Differentiability', total: 51, done: 3, right: 3, wrong: 0, sprint: true, initDone: 3 },
+        { id: 'm_diff', name: 'Differentiation', total: 15, done: 0, right: 0, wrong: 0, sprint: false, initDone: 0 },
+        { id: 'm_aod', name: 'Application of Derivatives', total: 33, done: 2, right: 0, wrong: 2, sprint: false, initDone: 2 },
+        { id: 'm_ind', name: 'Indefinite Integrals', total: 17, done: 0, right: 0, wrong: 0, sprint: false, initDone: 0 },
+        { id: 'm_def', name: 'Definite Integration', total: 67, done: 4, right: 3, wrong: 1, sprint: true, initDone: 4 },
+        { id: 'm_area', name: 'Area Under The Curves', total: 45, done: 0, right: 0, wrong: 0, sprint: true, initDone: 0 },
+        { id: 'm_de', name: 'Differential Equations', total: 55, done: 4, right: 4, wrong: 0, sprint: true, initDone: 4 }
+      ];
+
+      const phys = [
+        { id: 'p_dec27', date: 'Dec 27', focus: 'Audit 5 wrong mock Qs + morning 60 Qs', target: '60 Qs / Audit', trap: 'Units, signs, exact ratio asked', done: false },
+        { id: 'p_dec28', date: 'Dec 28', focus: 'Modern Physics (Photoelectric, Atoms, Nuclei)', target: '45–60 PYQs', trap: 'eV vs Joule, hc ≈ 1240 eV·nm', done: false },
+        { id: 'p_dec29', date: 'Dec 29', focus: 'Semiconductors & Logic Gates + Units, Dimensions & Errors', target: '45–60 PYQs', trap: '% error always adds (+), truth table order', done: false },
+        { id: 'p_dec30', date: 'Dec 30', focus: 'Wave Optics & EM Waves', target: '45–60 PYQs', trap: 'Phase vs path diff, E × B direction', done: false },
+        { id: 'p_dec31', date: 'Dec 31', focus: 'Ray Optics (Prisms, Lenses, Mirrors)', target: '45–60 PYQs', trap: 'Cartesian sign convention every step', done: false },
+        { id: 'p_jan1', date: 'Jan 1 (Mock)', focus: 'Thermodynamics & KTG', target: '20–25 PYQs', trap: 'Work by vs on gas, Cp/Cv dof', done: false },
+        { id: 'p_jan2', date: 'Jan 2', focus: 'Electrostatics & Capacitors', target: '45–60 PYQs', trap: 'Battery connected vs disconnected', done: false },
+        { id: 'p_jan3', date: 'Jan 3 (Mock)', focus: 'Current Electricity', target: '20–25 PYQs', trap: 'Symmetry, meter bridge/galvanometer', done: false },
+        { id: 'p_jan4', date: 'Jan 4', focus: 'Magnetism, EMI & AC', target: '45–60 PYQs', trap: 'Right-hand rule, RMS vs peak', done: false },
+        { id: 'p_jan5', date: 'Jan 5 (Mock)', focus: 'Mechanics Formula Sweep', target: '20–25 PYQs', trap: 'Moment of inertia axis theorems', done: false }
+      ];
+
+      const tasks = [
+        // Dec 27
+        { id: 't_d27_c1', dayId: 'dec27', subject: 'Chem', title: 'p-block', count: 41, done: false, chemId: 'c_pblock' },
+        { id: 't_d27_c2', dayId: 'dec27', subject: 'Chem', title: 'Salt Analysis', count: 28, done: false, chemId: 'c_salt' },
+        { id: 't_d27_c3', dayId: 'dec27', subject: 'Chem', title: 'Chemical Equilibrium', count: 21, done: false, chemId: 'c_ce' },
+        { id: 't_d27_c4', dayId: 'dec27', subject: 'Chem', title: 'Haloalkanes & Haloarenes', count: 20, done: false, chemId: 'c_halo' },
+        { id: 't_d27_m1', dayId: 'dec27', subject: 'Maths', title: 'Vector Algebra (52 left)', count: 52, done: false },
+        { id: 't_d27_p1', dayId: 'dec27', subject: 'Phys', title: 'Audit 5 wrong mock Qs + morning 60 Qs', count: 60, done: false, physId: 'p_dec27' },
+        // Dec 28
+        { id: 't_d28_c1', dayId: 'dec28', subject: 'Chem', title: 'GOC (Basic Principles)', count: 97, done: false, chemId: 'c_goc' },
+        { id: 't_d28_c2', dayId: 'dec28', subject: 'Chem', title: 'Thermodynamics', count: 46, done: false, chemId: 'c_thermo' },
+        { id: 't_d28_c3', dayId: 'dec28', subject: 'Chem', title: 'Hydrocarbons', count: 21, done: false, chemId: 'c_hyd' },
+        { id: 't_d28_m1', dayId: 'dec28', subject: 'Maths', title: 'Matrices and Determinants (58 left)', count: 58, done: false },
+        { id: 't_d28_p1', dayId: 'dec28', subject: 'Phys', title: 'Modern Physics', count: 50, done: false, physId: 'p_dec28' },
+        // Dec 29
+        { id: 't_d29_c1', dayId: 'dec29', subject: 'Chem', title: 'Aldehydes, Ketones & Carboxylic Acids', count: 67, done: false, chemId: 'c_ald' },
+        { id: 't_d29_c2', dayId: 'dec29', subject: 'Chem', title: 'Some Basic Concepts', count: 61, done: false, chemId: 'c_mole' },
+        { id: 't_d29_c3', dayId: 'dec29', subject: 'Chem', title: 'Redox', count: 25, done: false, chemId: 'c_redox' },
+        { id: 't_d29_m1', dayId: 'dec29', subject: 'Maths', title: '3D Geometry (66 left)', count: 66, done: false },
+        { id: 't_d29_p1', dayId: 'dec29', subject: 'Phys', title: 'Semiconductors & Logic Gates + Units, Dimensions & Errors', count: 50, done: false, physId: 'p_dec29' },
+        // Dec 30
+        { id: 't_d30_c1', dayId: 'dec30', subject: 'Chem', title: 'Amines (Compounds Containing Nitrogen)', count: 49, done: false, chemId: 'c_amines' },
+        { id: 't_d30_c2', dayId: 'dec30', subject: 'Chem', title: 'Atomic Structure', count: 47, done: false, chemId: 'c_atomic' },
+        { id: 't_d30_c3', dayId: 'dec30', subject: 'Chem', title: 'Liquid Solutions', count: 45, done: false, chemId: 'c_sol' },
+        { id: 't_d30_c4', dayId: 'dec30', subject: 'Chem', title: 'Ionic Equilibrium', count: 25, done: false, chemId: 'c_ionic' },
+        { id: 't_d30_m1', dayId: 'dec30', subject: 'Maths', title: 'Differential Equations (51 left)', count: 51, done: false },
+        { id: 't_d30_p1', dayId: 'dec30', subject: 'Phys', title: 'Wave Optics & EM Waves', count: 50, done: false, physId: 'p_dec30' },
+        // Dec 31
+        { id: 't_d31_c1', dayId: 'dec31', subject: 'Chem', title: 'Biomolecules', count: 46, done: false, chemId: 'c_bio' },
+        { id: 't_d31_c2', dayId: 'dec31', subject: 'Chem', title: 'Chemical Kinetics', count: 44, done: false, chemId: 'c_kin' },
+        { id: 't_d31_c3', dayId: 'dec31', subject: 'Chem', title: 'Alcohols, Phenols & Ethers', count: 32, done: false, chemId: 'c_alc' },
+        { id: 't_d31_c4', dayId: 'dec31', subject: 'Chem', title: 'POC (Practical Organic Chemistry)', count: 29, done: false, chemId: 'c_poc' },
+        { id: 't_d31_m1', dayId: 'dec31', subject: 'Maths', title: 'Limits, Continuity and Differentiability (48 left)', count: 48, done: false },
+        { id: 't_d31_p1', dayId: 'dec31', subject: 'Phys', title: 'Ray Optics', count: 50, done: false, physId: 'p_dec31' },
+        // Jan 1 (Mock)
+        { id: 't_j1_mk', dayId: 'jan1', subject: 'Mock', title: 'Full 3-hour Mock + Audit', count: 75, done: false },
+        { id: 't_j1_m1', dayId: 'jan1', subject: 'Maths', title: 'Binomial Theorem (17) + Statistics (24)', count: 41, done: false },
+        { id: 't_j1_p1', dayId: 'jan1', subject: 'Phys', title: 'Thermodynamics & KTG', count: 25, done: false, physId: 'p_jan1' },
+        // Jan 2
+        { id: 't_j2_m1', dayId: 'jan2', subject: 'Maths', title: 'Definite Integration (63 left)', count: 63, done: false },
+        { id: 't_j2_p1', dayId: 'jan2', subject: 'Phys', title: 'Electrostatics & Capacitors', count: 50, done: false, physId: 'p_jan2' },
+        // Jan 3 (Mock)
+        { id: 't_j3_mk', dayId: 'jan3', subject: 'Mock', title: 'Full 3-hour Mock + Audit', count: 75, done: false },
+        { id: 't_j3_m1', dayId: 'jan3', subject: 'Maths', title: 'Sequences and Series (38 left)', count: 38, done: false },
+        { id: 't_j3_p1', dayId: 'jan3', subject: 'Phys', title: 'Current Electricity', count: 25, done: false, physId: 'p_jan3' },
+        // Jan 4
+        { id: 't_j4_m1', dayId: 'jan4', subject: 'Maths', title: 'Area Under The Curves (45 left)', count: 45, done: false },
+        { id: 't_j4_p1', dayId: 'jan4', subject: 'Phys', title: 'Magnetism, EMI & AC', count: 50, done: false, physId: 'p_jan4' },
+        // Jan 5 (Mock)
+        { id: 't_j5_mk', dayId: 'jan5', subject: 'Mock', title: 'Full 3-hour Mock + Audit', count: 75, done: false },
+        { id: 't_j5_m1', dayId: 'jan5', subject: 'Maths', title: 'Functions (38 left)', count: 38, done: false },
+        { id: 't_j5_p1', dayId: 'jan5', subject: 'Phys', title: 'Mechanics Formula Sweep', count: 25, done: false, physId: 'p_jan5' }
+      ];
+
+      return {
+        tasks,
+        maths,
+        chem,
+        phys,
+        guardrails: {},
+        physTarget: '85-90+',
+        physChecklist: [
+          '1. Exact quantity / ratio asked?',
+          '2. Powers of 10 & units checked?',
+          '3. Sign convention verified?'
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultState();
+        const p = JSON.parse(raw);
+        if (!p || !Array.isArray(p.tasks) || !Array.isArray(p.maths) || !Array.isArray(p.chem) || !Array.isArray(p.phys)) {
+          return buildDefaultState();
+        }
+        return p;
+      } catch (e) {
+        return buildDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Save error', e);
+      }
+    }
+
+    let state = loadState();
+    let activeTab = 'today';
+    let activeDayId = 'dec27';
+    let mathFilter = 'all';
+    let mathQuery = '';
+    let editMode = false;
+
+    const uid = (p) => `${p}_${Date.now()}_${Math.floor(Math.random() * 999)}`;
+
+    const esc = (str) => String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    const pencilSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+    const checkSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 1800);
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('modal-body').innerHTML = '';
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+
+    // KPI Calculation
+    function updateKPIs() {
+      const chemTotal = state.chem.reduce((s, c) => s + Number(c.total || 0), 0);
+      const chemDone = state.chem.reduce((s, c) => s + (c.done ? Number(c.total || 0) : Number(c.partial || 0)), 0);
+      const chemPct = chemTotal > 0 ? Math.round((chemDone / chemTotal) * 100) : 0;
+
+      const mTotal = state.maths.reduce((s, m) => s + Number(m.total || 0), 0);
+      const mDone = state.maths.reduce((s, m) => s + Number(m.done || 0), 0);
+      const mRight = state.maths.reduce((s, m) => s + Number(m.right || 0), 0);
+      const mWrong = state.maths.reduce((s, m) => s + Number(m.wrong || 0), 0);
+      const mAcc = mDone > 0 ? Math.round((mRight / mDone) * 100) : 0;
+      const sprintDone = state.maths
+        .filter(m => m.sprint)
+        .reduce((s, m) => s + Math.max(0, Number(m.done || 0) - Number(m.initDone || 0)), 0);
+      const sprintPct = Math.min(100, Math.round((sprintDone / 500) * 100));
+
+      const pDone = state.phys.filter(p => p.done).length;
+      const pTotal = state.phys.length;
+
+      document.getElementById('kpi-chem-val').textContent = `${chemDone} / ${chemTotal}`;
+      document.getElementById('kpi-chem-pct').textContent = `${chemPct}%`;
+      document.getElementById('kpi-math-val').textContent = `${mDone} / ${mTotal}`;
+      document.getElementById('kpi-math-acc').textContent = `${mAcc}%`;
+      document.getElementById('kpi-sprint-val').textContent = `${sprintDone} / 500`;
+      document.getElementById('kpi-sprint-pct').textContent = `${sprintPct}%`;
+      document.getElementById('kpi-phys-val').textContent = `${pDone} / ${pTotal} d`;
+      document.getElementById('kpi-phys-target').textContent = state.physTarget || '85-90+';
+
+      return { chemTotal, chemDone, mTotal, mDone, mRight, mWrong, mAcc };
+    }
+
+    // Navigation
+    function setTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('view-today').classList.toggle('hidden', tab !== 'today');
+      document.getElementById('view-maths').classList.toggle('hidden', tab !== 'maths');
+      document.getElementById('view-chem').classList.toggle('hidden', tab !== 'chem');
+      document.getElementById('view-phys').classList.toggle('hidden', tab !== 'phys');
+      renderAll();
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.kpi-card').forEach(card => {
+      card.addEventListener('click', () => setTab(card.dataset.jump));
+    });
+
+    document.getElementById('edit-mode-btn').addEventListener('click', (e) => {
+      editMode = !editMode;
+      document.body.classList.toggle('edit-mode', editMode);
+      e.currentTarget.classList.toggle('active', editMode);
+      showToast(editMode ? 'Edit Mode ON' : 'Edit Mode OFF');
+    });
+
+    // Guardrails
+    function getDayGuard(dayId) {
+      if (!state.guardrails[dayId]) {
+        state.guardrails[dayId] = { mathsDone: 0, chemDone: 0, physDone: 0, physWrong: 0 };
+      }
+      return state.guardrails[dayId];
+    }
+
+    window.stepGuard = function(key, delta) {
+      const g = getDayGuard(activeDayId);
+      g[key] = Math.max(0, Number(g[key] || 0) + delta);
+      saveState();
+      renderToday();
+    };
+
+    window.openGuardEdit = function(key, label) {
+      const g = getDayGuard(activeDayId);
+      openModal('SET COUNTER', `
+        <div>
+          <label class="field-label">${esc(label)} (${activeDayId.toUpperCase()})</label>
+          <input id="guard-num-inp" type="number" min="0" class="input" value="${Number(g[key] || 0)}" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="act-btn" onclick="closeModal()">CANCEL</button>
+          <button type="button" class="act-btn primary" onclick="saveGuardEdit('${key}')">SAVE</button>
+        </div>
+      `);
+      setTimeout(() => document.getElementById('guard-num-inp')?.focus(), 50);
+    };
+
+    window.saveGuardEdit = function(key) {
+      const val = Math.max(0, parseInt(document.getElementById('guard-num-inp').value, 10) || 0);
+      const g = getDayGuard(activeDayId);
+      g[key] = val;
+      saveState();
+      closeModal();
+      renderToday();
+      showToast('Counter updated');
+    };
+
+    // Bidirectional Toggle Helpers
+    window.toggleTask = function(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.done = !t.done;
+      if (t.chemId) {
+        const c = state.chem.find(x => x.id === t.chemId);
+        if (c) {
+          c.done = t.done;
+          c.partial = t.done ? c.total : 0;
+        }
+      }
+      if (t.physId) {
+        const p = state.phys.find(x => x.id === t.physId);
+        if (p) p.done = t.done;
+      }
+      saveState();
+      renderAll();
+    };
+
+    window.toggleChem = function(chemId) {
+      const c = state.chem.find(x => x.id === chemId);
+      if (!c) return;
+      c.done = !c.done;
+      c.partial = c.done ? c.total : 0;
+      state.tasks.forEach(t => {
+        if (t.chemId === chemId) t.done = c.done;
+      });
+      saveState();
+      renderAll();
+    };
+
+    window.togglePhys = function(physId) {
+      const p = state.phys.find(x => x.id === physId);
+      if (!p) return;
+      p.done = !p.done;
+      state.tasks.forEach(t => {
+        if (t.physId === physId) t.done = p.done;
+      });
+      saveState();
+      renderAll();
+    };
+
+    // Quick Maths Logging
+    window.mathQuick = function(id, isRight) {
+      const m = state.maths.find(x => x.id === id);
+      if (!m) return;
+      if (m.done >= m.total) {
+        showToast('Chapter already at total');
+        return;
+      }
+      m.done += 1;
+      if (isRight) m.right += 1;
+      else m.wrong += 1;
+      saveState();
+      renderAll();
+    };
+
+    // TAB 1 RENDER: TODAY / 10-DAY
+    function renderToday() {
+      const pillsEl = document.getElementById('day-pills');
+      pillsEl.innerHTML = DAYS.map(d => `
+        <button type="button" class="day-pill ${d.id === activeDayId ? 'active' : ''}" onclick="selectDay('${d.id}')">
+          ${d.isMock ? '<span class="status-dot" style="background:var(--red)"></span>' : ''}
+          ${d.pill}${d.isMock ? ' • MOCK' : ''}
+        </button>
+      `).join('');
+
+      const day = DAYS.find(d => d.id === activeDayId) || DAYS[0];
+      document.getElementById('day-label-main').textContent = day.label;
+      document.getElementById('day-mock-badge').classList.toggle('hidden', !day.isMock);
+
+      const g = getDayGuard(activeDayId);
+      document.getElementById('g-mathsDone').textContent = g.mathsDone;
+      document.getElementById('g-chemDone').textContent = g.chemDone;
+      document.getElementById('g-physDone').textContent = g.physDone;
+      const pw = document.getElementById('g-physWrong');
+      pw.textContent = g.physWrong;
+      pw.style.color = g.physWrong > 2 ? 'var(--red)' : 'var(--text)';
+
+      const dayTasks = state.tasks.filter(t => t.dayId === activeDayId);
+      const doneCnt = dayTasks.filter(t => t.done).length;
+      document.getElementById('day-done-ratio').textContent = `${doneCnt}/${dayTasks.length} done`;
+
+      const listEl = document.getElementById('today-tasks-list');
+      if (!dayTasks.length) {
+        listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-family:var(--mono);font-size:11px;">No tasks scheduled. Tap + Add Task below.</div>`;
+        return;
+      }
+
+      const tagClass = (s) => s === 'Chem' ? 'tag-chem' : s === 'Maths' ? 'tag-maths' : s === 'Phys' ? 'tag-phys' : 'tag-mock';
+
+      listEl.innerHTML = dayTasks.map(t => `
+        <div class="item-row ${t.done ? 'is-done' : ''}">
+          <button type="button" class="check-btn" onclick="toggleTask('${t.id}')">${t.done ? checkSvg : ''}</button>
+          <div class="item-body" onclick="toggleTask('${t.id}')">
+            <div class="item-title">${esc(t.title)}</div>
+            <div class="item-meta">
+              <span class="tag ${tagClass(t.subject)}">${esc(t.subject)}</span>
+              ${t.count ? `<span>${Number(t.count)} Qs</span>` : ''}
+              ${t.chemId ? `<span style="color:var(--green)">• synced</span>` : ''}
+            </div>
+          </div>
+          <button type="button" class="icon-btn edit-pencil" onclick="openTaskModal('${t.id}')" title="Edit task">${pencilSvg}</button>
+        </div>
+      `).join('');
+    }
+
+    window.selectDay = function(dayId) {
+      activeDayId = dayId;
+      renderToday();
+    };
+
+    // Task Edit / Add Modal
+    window.openTaskModal = function(taskId) {
+      const existing = taskId ? state.tasks.find(t => t.id === taskId) : null;
+      const dayOpts = DAYS.map(d => `<option value="${d.id}" ${(existing ? existing.dayId : activeDayId) === d.id ? 'selected' : ''}>${d.label}${d.isMock ? ' (Mock)' : ''}</option>`).join('');
+      const subjOpts = ['Maths', 'Chem', 'Phys', 'Mock'].map(s => `<option value="${s}" ${(existing?.subject || 'Maths') === s ? 'selected' : ''}>${s}</option>`).join('');
+
+      openModal(existing ? 'EDIT TASK' : 'ADD TASK', `
+        <div>
+          <label class="field-label">Task Title</label>
+          <input id="tk-title" type="text" class="input" value="${esc(existing?.title || '')}" placeholder="e.g. Definite Integration PYQs" />
+        </div>
+        <div class="field-grid-2">
+          <div>
+            <label class="field-label">Subject</label>
+            <select id="tk-subj" class="select">${subjOpts}</select>
+          </div>
+          <div>
+            <label class="field-label">Question Count</label>
+            <input id="tk-count" type="number" min="0" class="input" value="${Number(existing?.count || 0)}" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Assigned Day</label>
+          <select id="tk-day" class="select">${dayOpts}</select>
+        </div>
+        <div class="btn-row">
+          ${existing ? `<button type="button" class="act-btn red" onclick="deleteTask('${existing.id}')">DELETE</button>` : `<button type="button" class="act-btn" onclick="closeModal()">CANCEL</button>`}
+          <button type="button" class="act-btn primary" onclick="saveTask('${existing ? existing.id : ''}')">SAVE TASK</button>
+        </div>
+      `);
+    };
+
+    window.saveTask = function(taskId) {
+      const title = document.getElementById('tk-title').value.trim();
+      if (!title) { showToast('Title required'); return; }
+      const subject = document.getElementById('tk-subj').value;
+      const count = Math.max(0, parseInt(document.getElementById('tk-count').value, 10) || 0);
+      const dayId = document.getElementById('tk-day').value;
+
+      if (taskId) {
+        const t = state.tasks.find(x => x.id === taskId);
+        if (t) {
+          t.title = title;
+          t.subject = subject;
+          t.count = count;
+          t.dayId = dayId;
+        }
+      } else {
+        state.tasks.push({ id: uid('t'), dayId, subject, title, count, done: false });
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(taskId ? 'Task updated' : 'Task added');
+    };
+
+    window.deleteTask = function(taskId) {
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Task deleted');
+    };
+
+    // TAB 2 RENDER: MATHS (EG)
+    function renderMaths() {
+      const { mTotal, mDone, mRight, mWrong, mAcc } = updateKPIs();
+      document.getElementById('eg-top-done').textContent = `${mDone} / ${mTotal}`;
+      document.getElementById('eg-top-acc').textContent = `${mAcc}%`;
+      document.getElementById('eg-top-rw').textContent = `${mRight}R • ${mWrong}W • ${Math.max(0, mTotal - mDone)}L`;
+      document.getElementById('eg-bar-g').style.width = `${mTotal ? (mRight / mTotal) * 100 : 0}%`;
+      document.getElementById('eg-bar-r').style.width = `${mTotal ? (mWrong / mTotal) * 100 : 0}%`;
+
+      document.querySelectorAll('#math-filters .day-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.mfilter === mathFilter);
+      });
+
+      const q = mathQuery.toLowerCase().trim();
+      const filtered = state.maths.filter(m => {
+        if (q && !m.name.toLowerCase().includes(q)) return false;
+        if (mathFilter === 'sprint') return m.sprint;
+        if (mathFilter === 'notdone') return m.done < m.total;
+        if (mathFilter === 'needsacc') return m.done > 0 && (m.right / m.done) < 0.75;
+        return true;
+      });
+
+      const listEl = document.getElementById('maths-list');
+      listEl.innerHTML = filtered.map(m => {
+        const left = Math.max(0, m.total - m.done);
+        const acc = m.done > 0 ? Math.round((m.right / m.done) * 100) : 0;
+        const rPct = m.total > 0 ? (m.right / m.total) * 100 : 0;
+        const wPct = m.total > 0 ? (m.wrong / m.total) * 100 : 0;
+        return `
+          <div class="card ${left === 0 && m.total > 0 ? 'is-done' : ''}">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <div style="min-width:0;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
+                  ${m.sprint ? '<span class="tag tag-maths">SPRINT 500</span>' : ''}
+                  ${left === 0 && m.total > 0 ? '<span class="tag tag-chem">DONE</span>' : ''}
+                </div>
+                <div style="font-size:14px;font-weight:600;line-height:1.3;">${esc(m.name)}</div>
+                <div class="item-meta" style="margin-top:4px;">
+                  <span>${m.done}/${m.total} done</span>
+                  <span>•</span>
+                  <span style="color:var(--green)">${m.right}R</span>
+                  <span style="color:var(--red)">${m.wrong}W</span>
+                  <span>• ${left} left</span>
+                  <span>• ${acc}%</span>
+                </div>
+              </div>
+              <button type="button" class="icon-btn edit-pencil" onclick="openMathModal('${m.id}')" title="Edit chapter">${pencilSvg}</button>
+            </div>
+            <div class="prog-track">
+              <div class="prog-green" style="width:${rPct}%"></div>
+              <div class="prog-red" style="width:${wPct}%"></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="act-btn green" onclick="mathQuick('${m.id}', true)">+1 RIGHT</button>
+              <button type="button" class="act-btn red" onclick="mathQuick('${m.id}', false)">+1 WRONG</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('#math-filters .day-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mathFilter = btn.dataset.mfilter;
+        renderMaths();
+      });
+    });
+
+    document.getElementById('math-search').addEventListener('input', (e) => {
+      mathQuery = e.target.value;
+      renderMaths();
+    });
+
+    // Maths Chapter Edit / Add Modal
+    window.openMathModal = function(id) {
+      const m = id ? state.maths.find(x => x.id === id) : null;
+      openModal(m ? 'EDIT MATHS CHAPTER' : 'ADD MATHS CHAPTER', `
+        <div>
+          <label class="field-label">Chapter Name</label>
+          <input id="mm-name" type="text" class="input" value="${esc(m?.name || '')}" placeholder="Chapter name" />
+        </div>
+        <div class="field-grid-2">
+          <div>
+            <label class="field-label">Total Qs</label>
+            <input id="mm-total" type="number" min="0" class="input" value="${Number(m?.total ?? 0)}" />
+          </div>
+          <div>
+            <label class="field-label">Done Qs</label>
+            <input id="mm-done" type="number" min="0" class="input" value="${Number(m?.done ?? 0)}" />
+          </div>
+        </div>
+        <div class="field-grid-2">
+          <div>
+            <label class="field-label">Right</label>
+            <input id="mm-right" type="number" min="0" class="input" value="${Number(m?.right ?? 0)}" />
+          </div>
+          <div>
+            <label class="field-label">Wrong</label>
+            <input id="mm-wrong" type="number" min="0" class="input" value="${Number(m?.wrong ?? 0)}" />
+          </div>
+        </div>
+        ${m ? `
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" class="act-btn" onclick="undoMathInput('right')">UNDO -1 RIGHT</button>
+            <button type="button" class="act-btn" onclick="undoMathInput('wrong')">UNDO -1 WRONG</button>
+          </div>
+        ` : ''}
+        <label class="checkbox-inline">
+          <input id="mm-sprint" type="checkbox" ${m?.sprint ? 'checked' : ''} />
+          Include in 10-Day Sprint 500
+        </label>
+        <div class="btn-row">
+          ${m ? `<button type="button" class="act-btn red" onclick="deleteMath('${m.id}')">DELETE</button>` : `<button type="button" class="act-btn" onclick="closeModal()">CANCEL</button>`}
+          <button type="button" class="act-btn primary" onclick="saveMath('${m ? m.id : ''}')">SAVE</button>
+        </div>
+      `);
+    };
+
+    window.undoMathInput = function(field) {
+      const dEl = document.getElementById('mm-done');
+      const rEl = document.getElementById('mm-right');
+      const wEl = document.getElementById('mm-wrong');
+      if (field === 'right' && Number(rEl.value) > 0) {
+        rEl.value = Number(rEl.value) - 1;
+        dEl.value = Math.max(0, Number(dEl.value) - 1);
+      }
+      if (field === 'wrong' && Number(wEl.value) > 0) {
+        wEl.value = Number(wEl.value) - 1;
+        dEl.value = Math.max(0, Number(dEl.value) - 1);
+      }
+    };
+
+    window.saveMath = function(id) {
+      const name = document.getElementById('mm-name').value.trim();
+      if (!name) { showToast('Name required'); return; }
+      const total = Math.max(0, parseInt(document.getElementById('mm-total').value, 10) || 0);
+      const right = Math.max(0, parseInt(document.getElementById('mm-right').value, 10) || 0);
+      const wrong = Math.max(0, parseInt(document.getElementById('mm-wrong').value, 10) || 0);
+      const done = Math.max(right + wrong, Math.max(0, parseInt(document.getElementById('mm-done').value, 10) || 0));
+      const sprint = document.getElementById('mm-sprint').checked;
+
+      if (id) {
+        const m = state.maths.find(x => x.id === id);
+        if (m) Object.assign(m, { name, total, done, right, wrong, sprint });
+      } else {
+        state.maths.push({ id: uid('m'), name, total, done, right, wrong, sprint, initDone: 0 });
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(id ? 'Chapter updated' : 'Chapter added');
+    };
+
+    window.deleteMath = function(id) {
+      state.maths = state.maths.filter(m => m.id !== id);
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Chapter deleted');
+    };
+
+    // TAB 3 RENDER: ALL CHEM
+    function renderChem() {
+      const { chemTotal, chemDone } = updateKPIs();
+      document.getElementById('chem-summary-main').textContent = `${chemDone} / ${chemTotal}`;
+      document.getElementById('chem-summary-left').textContent = Math.max(0, chemTotal - chemDone);
+
+      const container = document.getElementById('chem-groups');
+      container.innerHTML = ['Physical', 'Inorganic', 'Organic'].map(cat => {
+        const items = state.chem.filter(c => c.cat === cat);
+        const tot = items.reduce((s, c) => s + Number(c.total || 0), 0);
+        const dn = items.reduce((s, c) => s + (c.done ? Number(c.total || 0) : Number(c.partial || 0)), 0);
+        const pct = tot > 0 ? Math.round((dn / tot) * 100) : 0;
+        return `
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <div class="section-head">
+              <span class="section-label" style="color:var(--text)">${cat}</span>
+              <span style="font-family:var(--mono);font-size:10px;color:var(--muted);">${dn} / ${tot} Qs</span>
+            </div>
+            <div class="prog-track" style="height:4px;">
+              <div class="prog-green" style="width:${pct}%"></div>
+            </div>
+            ${items.map(c => `
+              <div class="item-row ${c.done ? 'is-done' : ''}">
+                <button type="button" class="check-btn" onclick="toggleChem('${c.id}')">${c.done ? checkSvg : ''}</button>
+                <div class="item-body" onclick="toggleChem('${c.id}')">
+                  <div class="item-title">${esc(c.name)}</div>
+                  <div class="item-meta">
+                    <span>${c.done ? c.total : (c.partial || 0)} / ${c.total} Qs</span>
+                    ${c.partial > 0 && !c.done ? '<span style="color:var(--amber)">• partial</span>' : ''}
+                  </div>
+                </div>
+                <button type="button" class="icon-btn edit-pencil" onclick="openChemModal('${c.id}')" title="Edit chapter">${pencilSvg}</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openChemModal = function(id) {
+      const c = id ? state.chem.find(x => x.id === id) : null;
+      const catOpts = ['Physical', 'Inorganic', 'Organic'].map(k => `<option value="${k}" ${(c?.cat || 'Physical') === k ? 'selected' : ''}>${k}</option>`).join('');
+      openModal(c ? 'EDIT CHEM CHAPTER' : 'ADD CHEM CHAPTER', `
+        <div>
+          <label class="field-label">Chapter Name</label>
+          <input id="cm-name" type="text" class="input" value="${esc(c?.name || '')}" placeholder="Chapter name" />
+        </div>
+        <div class="field-grid-3">
+          <div>
+            <label class="field-label">Category</label>
+            <select id="cm-cat" class="select">${catOpts}</select>
+          </div>
+          <div>
+            <label class="field-label">Total Qs</label>
+            <input id="cm-total" type="number" min="0" class="input" value="${Number(c?.total ?? 0)}" />
+          </div>
+          <div>
+            <label class="field-label">Partial Done</label>
+            <input id="cm-partial" type="number" min="0" class="input" value="${Number(c?.partial ?? 0)}" />
+          </div>
+        </div>
+        <label class="checkbox-inline">
+          <input id="cm-done" type="checkbox" ${c?.done ? 'checked' : ''} />
+          Mark fully completed (syncs with Today)
+        </label>
+        <div class="btn-row">
+          ${c ? `<button type="button" class="act-btn red" onclick="deleteChem('${c.id}')">DELETE</button>` : `<button type="button" class="act-btn" onclick="closeModal()">CANCEL</button>`}
+          <button type="button" class="act-btn primary" onclick="saveChem('${c ? c.id : ''}')">SAVE</button>
+        </div>
+      `);
+    };
+
+    window.saveChem = function(id) {
+      const name = document.getElementById('cm-name').value.trim();
+      if (!name) { showToast('Name required'); return; }
+      const cat = document.getElementById('cm-cat').value;
+      const total = Math.max(0, parseInt(document.getElementById('cm-total').value, 10) || 0);
+      const done = document.getElementById('cm-done').checked;
+      const partial = done ? total : Math.min(total, Math.max(0, parseInt(document.getElementById('cm-partial').value, 10) || 0));
+
+      if (id) {
+        const c = state.chem.find(x => x.id === id);
+        if (c) {
+          Object.assign(c, { name, cat, total, done, partial });
+          state.tasks.forEach(t => {
+            if (t.chemId === id) {
+              t.title = name;
+              t.count = total;
+              t.done = done;
+            }
+          });
+        }
+      } else {
+        state.chem.push({ id: uid('c'), name, cat, total, done, partial });
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(id ? 'Chapter updated' : 'Chapter added');
+    };
+
+    window.deleteChem = function(id) {
+      state.chem = state.chem.filter(c => c.id !== id);
+      state.tasks.forEach(t => { if (t.chemId === id) delete t.chemId; });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Chapter deleted');
+    };
+
+    // TAB 4 RENDER: PHYSICS
+    function renderPhys() {
+      document.getElementById('phys-checklist-display').innerHTML = (state.physChecklist || [])
+        .map(line => `<div style="display:flex;gap:6px;align-items:flex-start;"><span style="color:var(--blue)">▸</span><span>${esc(line)}</span></div>`)
+        .join('');
+
+      document.getElementById('phys-list').innerHTML = state.phys.map(p => `
+        <div class="item-row ${p.done ? 'is-done' : ''}">
+          <button type="button" class="check-btn" onclick="togglePhys('${p.id}')">${p.done ? checkSvg : ''}</button>
+          <div class="item-body" onclick="togglePhys('${p.id}')">
+            <div class="item-meta" style="margin-top:0;margin-bottom:3px;">
+              <span class="tag tag-phys">${esc(p.date)}</span>
+              <span>${esc(p.target)}</span>
+            </div>
+            <div class="item-title">${esc(p.focus)}</div>
+            <div class="item-meta" style="color:var(--red);">Trap: <span style="color:var(--muted)">${esc(p.trap)}</span></div>
+          </div>
+          <button type="button" class="icon-btn edit-pencil" onclick="openPhysModal('${p.id}')" title="Edit entry">${pencilSvg}</button>
+        </div>
+      `).join('');
+    }
+
+    window.openPhysCheckModal = function() {
+      const lines = (state.physChecklist || []).join('\n');
+      openModal('EDIT PHYSICS CHECKLIST', `
+        <div>
+          <label class="field-label">Target Score Badge (KPI)</label>
+          <input id="pc-target" type="text" class="input" value="${esc(state.physTarget || '85-90+')}" />
+        </div>
+        <div>
+          <label class="field-label">10-Sec Checklist (one line per item)</label>
+          <textarea id="pc-lines" rows="4" class="input" style="resize:vertical;">${esc(lines)}</textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="act-btn" onclick="closeModal()">CANCEL</button>
+          <button type="button" class="act-btn primary" onclick="savePhysCheck()">SAVE</button>
+        </div>
+      `);
+    };
+
+    window.savePhysCheck = function() {
+      state.physTarget = document.getElementById('pc-target').value.trim() || '85-90+';
+      state.physChecklist = document.getElementById('pc-lines').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Checklist updated');
+    };
+
+    window.openPhysModal = function(id) {
+      const p = id ? state.phys.find(x => x.id === id) : null;
+      openModal(p ? 'EDIT PHYSICS ENTRY' : 'ADD PHYSICS ENTRY', `
+        <div class="field-grid-2">
+          <div>
+            <label class="field-label">Date Label</label>
+            <input id="pm-date" type="text" class="input" value="${esc(p?.date || 'Dec 27')}" />
+          </div>
+          <div>
+            <label class="field-label">Target Qs</label>
+            <input id="pm-target" type="text" class="input" value="${esc(p?.target || '45–60 PYQs')}" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Focus Chapters</label>
+          <input id="pm-focus" type="text" class="input" value="${esc(p?.focus || '')}" placeholder="e.g. Modern Physics" />
+        </div>
+        <div>
+          <label class="field-label">Key Trap to Watch</label>
+          <input id="pm-trap" type="text" class="input" value="${esc(p?.trap || '')}" placeholder="e.g. Units, signs" />
+        </div>
+        <div class="btn-row">
+          ${p ? `<button type="button" class="act-btn red" onclick="deletePhys('${p.id}')">DELETE</button>` : `<button type="button" class="act-btn" onclick="closeModal()">CANCEL</button>`}
+          <button type="button" class="act-btn primary" onclick="savePhys('${p ? p.id : ''}')">SAVE</button>
+        </div>
+      `);
+    };
+
+    window.savePhys = function(id) {
+      const date = document.getElementById('pm-date').value.trim() || 'Day';
+      const target = document.getElementById('pm-target').value.trim();
+      const focus = document.getElementById('pm-focus').value.trim();
+      const trap = document.getElementById('pm-trap').value.trim();
+      if (!focus) { showToast('Focus chapters required'); return; }
+
+      if (id) {
+        const p = state.phys.find(x => x.id === id);
+        if (p) {
+          Object.assign(p, { date, target, focus, trap });
+          state.tasks.forEach(t => { if (t.physId === id) t.title = focus; });
+        }
+      } else {
+        state.phys.push({ id: uid('p'), date, target, focus, trap, done: false });
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(id ? 'Entry updated' : 'Entry added');
+    };
+
+    window.deletePhys = function(id) {
+      state.phys = state.phys.filter(p => p.id !== id);
+      state.tasks.forEach(t => { if (t.physId === id) delete t.physId; });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Entry deleted');
+    };
+
+    // Backup Export / Import Modal
+    document.getElementById('backup-btn').addEventListener('click', () => {
+      openModal('BACKUP // JSON', `
+        <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.5;">
+          Export your full SPRINT // 10D progress as a JSON file, or restore a previously saved backup.
+        </p>
+        <div class="btn-row" style="margin-top:4px;">
+          <button type="button" class="act-btn primary" onclick="exportJSON()">EXPORT JSON</button>
+          <button type="button" class="act-btn green" onclick="triggerImport()">IMPORT JSON</button>
+        </div>
+      `);
+    });
+
+    window.exportJSON = function() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sprint10d_backup_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      closeModal();
+      showToast('Backup exported');
+    };
+
+    window.triggerImport = function() {
+      document.getElementById('import-file-input').click();
+    };
+
+    document.getElementById('import-file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed.tasks || !parsed.maths || !parsed.chem || !parsed.phys) {
+            showToast('Invalid backup file');
+            return;
+          }
+          state = parsed;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Backup restored');
+        } catch (err) {
+          showToast('Failed to parse JSON');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reset Modal
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      openModal('RESET ALL DATA?', `
+        <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.5;">
+          This clears all edits and restores the exact starting baseline: Chem 210 / 954 done, Maths (EG) 118 / 1000 done (90R / 28W), and the default 10-day plan.
+        </p>
+        <div class="btn-row" style="margin-top:4px;">
+          <button type="button" class="act-btn" onclick="closeModal()">CANCEL</button>
+          <button type="button" class="act-btn red" onclick="confirmReset()">YES, RESET</button>
+        </div>
+      `);
+    });
+
+    window.confirmReset = function() {
+      state = buildDefaultState();
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Reset to baseline');
+    };
+
+    function renderAll() {
+      updateKPIs();
+      if (activeTab === 'today') renderToday();
+      else if (activeTab === 'maths') renderMaths();
+      else if (activeTab === 'chem') renderChem();
+      else if (activeTab === 'phys') renderPhys();
+    }
+
+    // Initial boot
+    renderAll();
+  </script>
+</body>
+</html>
